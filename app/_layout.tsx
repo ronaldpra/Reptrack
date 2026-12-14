@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AppText, Button } from '@/components/ui';
-import { DATABASE_NAME, migrateDbIfNeeded } from '@/database';
+import { DATABASE_NAME, initDatabase } from '@/database';
 import { useProfileStore } from '@/stores/profile';
 import { colors, navigationTheme, spacing } from '@/theme';
 
@@ -17,7 +17,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <ThemeProvider value={navigationTheme}>
-        <SQLiteProvider databaseName={DATABASE_NAME} onInit={migrateDbIfNeeded}>
+        <SQLiteProvider databaseName={DATABASE_NAME} onInit={initDatabase}>
           <AppNavigator />
           <StatusBar style="light" />
         </SQLiteProvider>
@@ -68,6 +68,7 @@ function AppNavigator() {
     >
       <Stack.Protected guard={hasProfile}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="exercises" />
       </Stack.Protected>
       <Stack.Protected guard={!hasProfile}>
         <Stack.Screen name="onboarding" />

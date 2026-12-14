@@ -150,10 +150,6 @@ export function draftToInput(draft: ProfileDraft, units: Units): ProfileInput {
   };
 }
 
-export function toggleIn<T>(list: readonly T[], value: T): T[] {
-  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
-}
-
 /** Re-expresses typed height/weight when the user switches units mid-form. */
 export function convertDraftUnits(draft: ProfileDraft, from: Units, to: Units): ProfileDraft {
   const convert = (

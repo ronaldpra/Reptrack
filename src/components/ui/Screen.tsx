@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -5,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, spacing } from '@/theme';
 
 import { AppText } from './AppText';
+import { IconButton } from './IconButton';
 
 export type ScreenProps = {
   children: ReactNode;
@@ -12,6 +14,8 @@ export type ScreenProps = {
   subtitle?: string;
   /** Element aligned to the right of the title (e.g. an IconButton). */
   headerRight?: ReactNode;
+  /** Shows a back button left of the title. */
+  onBack?: () => void;
   /** Disable when the screen renders its own virtualized list. */
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
@@ -23,6 +27,7 @@ export function Screen({
   title,
   subtitle,
   headerRight,
+  onBack,
   scroll = true,
   contentStyle,
 }: ScreenProps) {
@@ -30,6 +35,7 @@ export function Screen({
 
   const header = title ? (
     <View style={styles.header}>
+      {onBack ? <IconButton icon={ArrowLeft} label="Volver" onPress={onBack} /> : null}
       <View style={styles.headerText}>
         {subtitle ? (
           <AppText variant="label" color="textMuted">

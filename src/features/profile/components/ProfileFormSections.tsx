@@ -11,6 +11,7 @@ import {
 } from '@/constants/labels';
 import { haptics } from '@/services/haptics';
 import { colors, radius, spacing } from '@/theme';
+import { toggleIn } from '@/utils/array';
 import {
   EQUIPMENT,
   EXPERIENCE_LEVELS,
@@ -23,7 +24,7 @@ import {
   type Weekday,
 } from '@/types/domain';
 
-import { toggleIn, type DraftErrors, type ProfileDraft, type Units } from '../form';
+import { type DraftErrors, type ProfileDraft, type Units } from '../form';
 
 export type SectionProps = {
   draft: ProfileDraft;
