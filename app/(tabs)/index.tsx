@@ -19,13 +19,18 @@ import {
   SectionHeader,
   StatTile,
 } from '@/components/ui';
+import { useProfileStore } from '@/stores/profile';
 import { formatLongDate, greetingFor } from '@/utils/dates';
 
 export default function HomeScreen() {
   const now = new Date();
+  const name = useProfileStore((s) => s.profile?.name);
 
   return (
-    <Screen subtitle={formatLongDate(now)} title={greetingFor(now)}>
+    <Screen
+      subtitle={formatLongDate(now)}
+      title={name ? `${greetingFor(now)}, ${name}` : greetingFor(now)}
+    >
       <Card tone="accent" style={styles.hero}>
         <View style={styles.heroText}>
           <AppText variant="label" color="accent">

@@ -1,26 +1,23 @@
 import { useSQLiteContext } from 'expo-sqlite';
-import { Database, UserRound } from 'lucide-react-native';
+import { Database } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
-import { AppText, Card, Chip, EmptyState, Screen, SectionHeader } from '@/components/ui';
+import { AppText, Card, Chip, Screen, SectionHeader } from '@/components/ui';
 import { checkDatabaseHealth, type DatabaseHealth } from '@/database';
+import { ProfileSummaryCard } from '@/features/profile/components/ProfileSummaryCard';
 import { usePreferences } from '@/stores/preferences';
+import { useProfileStore } from '@/stores/profile';
 import { colors, spacing } from '@/theme';
 import { LENGTH_UNITS, WEIGHT_UNITS } from '@/types/domain';
 
 export default function ProfileScreen() {
   const prefs = usePreferences();
+  const profile = useProfileStore((s) => s.profile);
 
   return (
     <Screen title="Perfil" subtitle="Tus datos y preferencias">
-      <Card>
-        <EmptyState
-          icon={UserRound}
-          title="Perfil sin configurar"
-          message="Aquí verás tus datos personales, medidas corporales y fotografías de progreso."
-        />
-      </Card>
+      {profile ? <ProfileSummaryCard profile={profile} /> : null}
 
       <View>
         <SectionHeader title="Preferencias" />
