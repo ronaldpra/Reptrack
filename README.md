@@ -1,56 +1,154 @@
-# Welcome to your Expo app 👋
+# RepTrack
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicación personal de seguimiento de entrenamiento y musculación para Android. Funciona **100 % offline**: todos los datos se guardan localmente en SQLite, sin servidores ni servicios externos.
 
-## Get started
+Funcionalidades previstas: registro de entrenamientos, rutinas, biblioteca de ejercicios, sobrecarga progresiva, estadísticas y gráficos, historial, rangos y logros, seguimiento corporal y fotografías de progreso.
 
-1. Install dependencies
+> Estado actual: **fase 0 — entorno preparado**. Aún no hay funcionalidades; la pantalla inicial es una comprobación temporal del entorno (SQLite, iconos, SVG, animaciones).
 
-   ```bash
-   npm install
-   ```
+## Tecnologías
 
-2. Start the app
+| Área              | Tecnología                                                            |
+| ----------------- | --------------------------------------------------------------------- |
+| Base              | React Native 0.88, Expo SDK 58, TypeScript 6 (estricto)               |
+| Navegación        | Expo Router (rutas tipadas)                                           |
+| Persistencia      | Expo SQLite                                                           |
+| Estado            | Zustand                                                               |
+| UI                | React Native Reanimated 4, React Native SVG, Lucide React Native      |
+| Nativo            | Expo Image Picker, Expo Notifications, Expo File System, Expo Sharing |
+| Calidad de código | ESLint (eslint-config-expo) + Prettier                                |
 
-   ```bash
-   npx expo start
-   ```
+## Requisitos del entorno
 
-In the output, you'll find options to open the app in a
+- Node.js ≥ 20 (probado con 24.14)
+- npm ≥ 10 (probado con 11.11)
+- Git
+- Android Studio con Android SDK (API 36), Platform Tools (`adb`) y NDK
+- JDK 17+ — se recomienda el JBR incluido en Android Studio
+- Variables de entorno recomendadas:
+  - `ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk`
+  - `JAVA_HOME=C:\Program Files\Android\Android Studio\jbr`
+- Dispositivo Android con depuración USB activada, o un emulador (AVD)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Instalación
 
 ```bash
-npm run reset-project
+git clone <repo> RepTrack
+cd RepTrack
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Comandos
 
-### Other setup steps
+| Comando                | Descripción                                        |
+| ---------------------- | -------------------------------------------------- |
+| `npm start`            | Inicia Metro (servidor de desarrollo)              |
+| `npm run android`      | Compila el development build, lo instala y lo abre |
+| `npm run typecheck`    | Comprueba tipos con `tsc --noEmit`                 |
+| `npm run lint`         | ESLint                                             |
+| `npm run format`       | Formatea con Prettier                              |
+| `npm run format:check` | Verifica formato                                   |
+| `npm run doctor`       | Ejecuta `expo-doctor`                              |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Ejecutar en Android
 
-## Learn more
+RepTrack usa módulos nativos (SQLite, notificaciones…), así que se ejecuta como **development build**, no en Expo Go.
 
-To learn more about developing your project with Expo, look at the following resources:
+1. Conecta el móvil por USB (depuración USB activada) o arranca un emulador. Comprueba con `adb devices`.
+2. Ejecuta:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+   ```bash
+   npm run android
+   ```
 
-## Join the community
+   Esto genera `android/` (Continuous Native Generation), compila, instala la app y arranca Metro.
 
-Join our community of developers creating universal apps.
+3. En siguientes sesiones, si no cambiaron dependencias nativas, basta con `npm start` y abrir la app instalada.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Compilación manual (más rápida, sólo la arquitectura del dispositivo):
+
+```bash
+npx expo prebuild --platform android
+cd android
+./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb reverse tcp:8081 tcp:8081
+cd .. && npm start
+```
+
+La carpeta `android/` es generada y está en `.gitignore`. La configuración nativa (paquete, permisos, plugins) se hace en `app.json`, nunca editando `android/` a mano.
+
+## Estructura de carpetas
+
+```
+RepTrack/
+├── app/                  # Rutas de Expo Router (cada archivo = pantalla)
+│   ├── _layout.tsx       # Layout raíz: GestureHandler + SQLiteProvider + Stack
+│   ├── index.tsx         # Pantalla temporal de comprobación del entorno
+│   └── +not-found.tsx
+├── src/                  # Código no-ruta (alias @/* → src/*)
+│   ├── components/       # Componentes UI reutilizables
+│   ├── constants/        # Tema, colores, constantes
+│   ├── database/         # Conexión SQLite, migraciones, health check
+│   ├── features/         # Módulos por funcionalidad (workouts, routines…)
+│   ├── hooks/            # Hooks compartidos
+│   ├── repositories/     # Acceso a datos (SQL) por entidad
+│   ├── services/         # Lógica de dominio y servicios nativos
+│   ├── stores/           # Stores de Zustand
+│   ├── types/            # Tipos compartidos
+│   └── utils/            # Utilidades puras
+├── assets/               # Iconos, splash, imágenes
+├── app.json              # Configuración Expo (Android, plugins, permisos)
+├── eslint.config.js
+├── .prettierrc.json
+└── tsconfig.json
+```
+
+### Base de datos
+
+- Archivo: `reptrack.db` (sandbox de la app).
+- Al arrancar, `SQLiteProvider` ejecuta `migrateDbIfNeeded`: activa WAL y claves foráneas y aplica migraciones pendientes según `PRAGMA user_version`.
+- Las migraciones se añaden en `src/database/migrations.ts` (lista ordenada; nunca modificar una ya publicada).
+
+## Dependencias instaladas
+
+**Producción**
+
+| Paquete                        | Versión |
+| ------------------------------ | ------- |
+| expo                           | 58.1.3  |
+| react                          | 19.3.0  |
+| react-native                   | 0.88.2  |
+| expo-router                    | 58.1.0  |
+| expo-sqlite                    | 58.0.19 |
+| zustand                        | 5.1.0   |
+| react-native-reanimated        | 4.7.1   |
+| react-native-worklets          | 0.13.0  |
+| react-native-svg               | 15.16.0 |
+| lucide-react-native            | 1.91.0  |
+| expo-image-picker              | 58.0.10 |
+| expo-notifications             | 58.1.11 |
+| expo-file-system               | 58.0.18 |
+| expo-sharing                   | 58.0.24 |
+| expo-image                     | 58.0.19 |
+| expo-constants                 | 58.0.16 |
+| expo-font                      | 58.0.12 |
+| expo-linking                   | 58.0.17 |
+| expo-splash-screen             | 58.0.15 |
+| expo-status-bar                | 58.0.6  |
+| expo-system-ui                 | 58.0.7  |
+| react-native-gesture-handler   | 3.3.0   |
+| react-native-safe-area-context | 5.11.1  |
+| react-native-screens           | 4.31.0  |
+
+**Desarrollo**
+
+| Paquete                | Versión |
+| ---------------------- | ------- |
+| typescript             | 6.0.3   |
+| @types/react           | 19.3.3  |
+| eslint                 | 9.39.5  |
+| eslint-config-expo     | 58.0.4  |
+| prettier               | 3.10.2  |
+| eslint-config-prettier | 10.2.0  |
+| eslint-plugin-prettier | 5.5.7   |
