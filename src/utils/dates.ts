@@ -70,3 +70,23 @@ export function formatDurationLong(totalSeconds: number): string {
   if (h === 0) return `${m} min`;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
+
+const LONG_DATE = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
+/** "Lunes, 14 de diciembre". */
+export function formatLongDate(date: Date): string {
+  const text = LONG_DATE.format(date);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+export function greetingFor(date: Date): string {
+  const h = date.getHours();
+  if (h < 6) return 'Buenas noches';
+  if (h < 13) return 'Buenos días';
+  if (h < 21) return 'Buenas tardes';
+  return 'Buenas noches';
+}
