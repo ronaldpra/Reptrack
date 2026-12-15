@@ -8,10 +8,12 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AppText, Button } from '@/components/ui';
 import { DATABASE_NAME, initDatabase } from '@/database';
+import { initNotifications } from '@/services/notifications';
 import { useProfileStore } from '@/stores/profile';
 import { colors, navigationTheme, spacing } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+initNotifications().catch(() => {});
 
 export default function RootLayout() {
   return (
@@ -69,6 +71,7 @@ function AppNavigator() {
       <Stack.Protected guard={hasProfile}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="exercises" />
+        <Stack.Screen name="workout" options={{ gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!hasProfile}>
         <Stack.Screen name="onboarding" />

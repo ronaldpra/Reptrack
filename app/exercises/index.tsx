@@ -11,6 +11,7 @@ import { ExerciseRow } from '@/features/exercises/components/ExerciseRow';
 import { filterExercises, type ExerciseFilters } from '@/features/exercises/filter';
 import { defaultTargets } from '@/features/routines/targets';
 import { addExercisesToDay } from '@/repositories/routines';
+import { addExercisesToWorkout, replaceWorkoutExercise } from '@/repositories/workouts';
 import { haptics } from '@/services/haptics';
 import { useExerciseLibrary } from '@/stores/exercises';
 import { useProfileStore } from '@/stores/profile';
@@ -19,12 +20,18 @@ import type { Exercise } from '@/types/models';
 
 const INITIAL: ExerciseFilters = { query: '', muscle: null, equipment: null };
 
-/** `pickFor` turns the library into a multi-select picker for the given target. */
-type PickTarget = 'routineDay';
+/**
+ * `pickFor` turns the library into a picker:
+ * - routineDay / workout: multi-select, added in tap order,
+ * - workoutReplace: single tap swaps the exercise of a session slot.
+ */
+type PickTarget = 'routineDay' | 'workout' | 'workoutReplace';
 
 export default function ExerciseLibraryScreen() {
   const params = useLocalSearchParams<{ pickFor?: PickTarget; targetId?: string }>();
-  const picking = params.pickFor === 'routineDay' && !!params.targetId;
+  const pickFor = params.targetId ? params.pickFor : undefined;
+  const picking = pickFor === 'routineDay' || pickFor === 'workout';
+  const replacing = pickFor === 'workoutReplace';
 
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
@@ -45,6 +52,17 @@ export default function ExerciseLibraryScreen() {
 
   const onRowPress = useCallback(
     (ex: Exercise) => {
+      if (replacing && params.targetId) {
+        replaceWorkoutExercise(db, params.targetId, ex.id)
+          .then(() => {
+            haptics.success();
+            router.back();
+          })
+          .catch((e: unknown) =>
+            Alert.alert('No se pudo sustituir', e instanceof Error ? e.message : String(e)),
+          );
+        return;
+      }
       if (!picking) {
         router.push(`/exercises/${ex.id}`);
         return;
@@ -52,7 +70,7 @@ export default function ExerciseLibraryScreen() {
       haptics.tap();
       setSelected((s) => (s.includes(ex.id) ? s.filter((id) => id !== ex.id) : [...s, ex.id]));
     },
-    [picking],
+    [picking, replacing, params.targetId, db],
   );
 
   const createExercise = () =>
@@ -65,6 +83,12 @@ export default function ExerciseLibraryScreen() {
     if (!params.targetId) return;
     setAdding(true);
     try {
+      if (pickFor === 'workout') {
+        await addExercisesToWorkout(db, params.targetId, selected);
+        haptics.success();
+        router.back();
+        return;
+      }
       const profile = useProfileStore.getState().profile;
       const byId = new Map(exercises.map((e) => [e.id, e]));
       await addExercisesToDay(
@@ -98,7 +122,7 @@ export default function ExerciseLibraryScreen() {
 
   return (
     <Screen
-      title={picking ? 'Añadir ejercicios' : 'Ejercicios'}
+      title={replacing ? 'Sustituir por…' : picking ? 'Añadir ejercicios' : 'Ejercicios'}
       subtitle={status === 'ready' ? `${results.length} de ${exercises.length}` : 'Biblioteca'}
       onBack={() => router.back()}
       headerRight={

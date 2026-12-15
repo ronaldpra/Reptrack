@@ -1,13 +1,32 @@
+import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
+import { useSQLiteContext } from 'expo-sqlite';
 import { ChartLine, ClipboardList, Dumbbell, House, User } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { getInProgressWorkoutId } from '@/repositories/workouts';
 import { haptics } from '@/services/haptics';
 import { colors, radius } from '@/theme';
 
 const ICON_SIZE = 24;
 
+/** Once per app launch: reopen a session left in progress (crash, kill, reboot). */
+let resumeChecked = false;
+
 export default function TabsLayout() {
+  const db = useSQLiteContext();
+
+  useEffect(() => {
+    if (resumeChecked) return;
+    resumeChecked = true;
+    getInProgressWorkoutId(db)
+      .then((id) => {
+        if (id) router.push('/workout/active');
+      })
+      .catch(() => {});
+  }, [db]);
+
   return (
     <Tabs
       screenListeners={{ tabPress: () => haptics.tap() }}

@@ -1,12 +1,14 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { ClipboardList, Coffee, Dumbbell } from 'lucide-react-native';
+import { ClipboardList, Coffee, Dumbbell, Play } from 'lucide-react-native';
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card } from '@/components/ui';
 import { useFocusData } from '@/hooks/useFocusData';
+import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { getScheduledDay, listRoutines } from '@/repositories/routines';
+import { getInProgressWorkoutId, getWorkoutSession } from '@/repositories/workouts';
 import { spacing } from '@/theme';
 import type { Weekday } from '@/types/domain';
 import { isoWeekday } from '@/utils/dates';
@@ -14,13 +16,16 @@ import { isoWeekday } from '@/utils/dates';
 /** "Today's workout" hero: scheduled day of the active routine, rest day, or setup prompt. */
 export function TodayCard() {
   const db = useSQLiteContext();
+  const { start, starting } = useStartWorkout();
   const { data } = useFocusData(
     useCallback(async () => {
-      const [routines, scheduled] = await Promise.all([
+      const [routines, scheduled, inProgressId] = await Promise.all([
         listRoutines(db),
         getScheduledDay(db, isoWeekday(new Date()) as Weekday),
+        getInProgressWorkoutId(db),
       ]);
       return {
+        inProgress: inProgressId ? await getWorkoutSession(db, inProgressId) : null,
         active: routines.find((r) => r.isActive) ?? null,
         hasAny: routines.length > 0,
         scheduled,
@@ -35,7 +40,27 @@ export function TodayCard() {
       </Card>
     );
 
-  const { active, hasAny, scheduled } = data;
+  const { active, hasAny, scheduled, inProgress } = data;
+
+  if (inProgress) {
+    return (
+      <Card tone="accent" style={styles.card}>
+        <View style={styles.text}>
+          <AppText variant="label" color="accent">
+            ENTRENAMIENTO EN CURSO
+          </AppText>
+          <AppText variant="title">{inProgress.name}</AppText>
+        </View>
+        <Button
+          label="Reanudar"
+          icon={Play}
+          size="lg"
+          fullWidth
+          onPress={() => router.push('/workout/active')}
+        />
+      </Card>
+    );
+  }
 
   if (scheduled) {
     const names = scheduled.exercises.slice(0, 3).map((e) => e.exerciseName);
@@ -55,10 +80,17 @@ export function TodayCard() {
           </AppText>
         </View>
         <Button
-          label="Ver sesión"
-          icon={Dumbbell}
+          label="Comenzar entrenamiento"
+          icon={Play}
           size="lg"
           fullWidth
+          loading={starting}
+          disabled={scheduled.exercises.length === 0}
+          onPress={() => start(scheduled.id)}
+        />
+        <Button
+          label="Ver o editar el día"
+          variant="ghost"
           onPress={() => router.push(`/routines/day/${scheduled.id}`)}
         />
       </Card>

@@ -1,3 +1,4 @@
+export { ActionSheet, type ActionSheetOption, type ActionSheetProps } from './ActionSheet';
 export { AppText, type AppTextProps } from './AppText';
 export { Button, type ButtonProps } from './Button';
 export { Card, type CardProps } from './Card';
