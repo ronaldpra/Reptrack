@@ -1,3 +1,4 @@
+import type { SplitType } from '@/types/models';
 import type {
   Equipment,
   ExerciseType,
@@ -70,3 +71,11 @@ export const WEEKDAY_LABELS = [
   'Sábado',
   'Domingo',
 ] as const;
+
+export const SPLIT_LABELS: Record<SplitType, string> = {
+  push_pull_legs: 'Push Pull Legs',
+  upper_lower: 'Torso / Pierna',
+  full_body: 'Full Body',
+  arnold: 'Arnold Split',
+  custom: 'Personalizada',
+};

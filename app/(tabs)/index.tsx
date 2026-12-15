@@ -1,24 +1,8 @@
-import { router } from 'expo-router';
-import {
-  CalendarCheck,
-  Clock,
-  Dumbbell,
-  Flame,
-  History,
-  Trophy,
-  Weight,
-} from 'lucide-react-native';
+import { CalendarCheck, Clock, Flame, History, Trophy, Weight } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import {
-  AppText,
-  Button,
-  Card,
-  EmptyState,
-  Screen,
-  SectionHeader,
-  StatTile,
-} from '@/components/ui';
+import { Card, EmptyState, Screen, SectionHeader, StatTile } from '@/components/ui';
+import { TodayCard } from '@/features/home/TodayCard';
 import { useProfileStore } from '@/stores/profile';
 import { formatLongDate, greetingFor } from '@/utils/dates';
 
@@ -31,24 +15,7 @@ export default function HomeScreen() {
       subtitle={formatLongDate(now)}
       title={name ? `${greetingFor(now)}, ${name}` : greetingFor(now)}
     >
-      <Card tone="accent" style={styles.hero}>
-        <View style={styles.heroText}>
-          <AppText variant="label" color="accent">
-            ENTRENAMIENTO DE HOY
-          </AppText>
-          <AppText variant="heading">Sin rutina programada</AppText>
-          <AppText variant="body" color="textMuted">
-            Crea una rutina y asígnale días para ver aquí tu sesión de hoy.
-          </AppText>
-        </View>
-        <Button
-          label="Crear rutina"
-          icon={Dumbbell}
-          size="lg"
-          fullWidth
-          onPress={() => router.navigate('/routines')}
-        />
-      </Card>
+      <TodayCard />
 
       <View>
         <SectionHeader title="Esta semana" />
@@ -92,8 +59,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { gap: 16 },
-  heroText: { gap: 4 },
   grid: { gap: 12 },
   row: { flexDirection: 'row', gap: 12 },
 });

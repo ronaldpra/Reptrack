@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react-native';
+import { Check, ChevronRight } from 'lucide-react-native';
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -12,12 +12,15 @@ import { ExerciseThumb } from './ExerciseThumb';
 type Props = {
   exercise: Exercise;
   onPress: (exercise: Exercise) => void;
+  /** Picker mode: shows a checkbox instead of the chevron. */
+  selected?: boolean;
 };
 
-export const ExerciseRow = memo(function ExerciseRow({ exercise, onPress }: Props) {
+export const ExerciseRow = memo(function ExerciseRow({ exercise, onPress, selected }: Props) {
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={selected === undefined ? 'button' : 'checkbox'}
+      accessibilityState={selected === undefined ? undefined : { checked: selected }}
       accessibilityLabel={`${exercise.name}, ${MUSCLE_LABELS[exercise.primaryMuscle]}, ${EQUIPMENT_LABELS[exercise.equipment]}`}
       onPress={() => onPress(exercise)}
       android_ripple={{ color: colors.surface3 }}
@@ -41,7 +44,13 @@ export const ExerciseRow = memo(function ExerciseRow({ exercise, onPress }: Prop
           ) : null}
         </View>
       </View>
-      <ChevronRight size={18} color={colors.textFaint} />
+      {selected === undefined ? (
+        <ChevronRight size={18} color={colors.textFaint} />
+      ) : (
+        <View style={[styles.check, selected && styles.checkOn]}>
+          {selected ? <Check size={16} color={colors.onAccent} strokeWidth={3} /> : null}
+        </View>
+      )}
     </Pressable>
   );
 });
@@ -58,6 +67,16 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: spacing.xxs },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flexShrink: 1 },
+  check: {
+    width: 26,
+    height: 26,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderColor: colors.borderStrong,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   badge: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 1,

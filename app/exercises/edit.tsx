@@ -31,7 +31,7 @@ import { EQUIPMENT, EXERCISE_TYPES, MUSCLE_GROUPS } from '@/types/domain';
 import { toggleIn } from '@/utils/array';
 
 export default function EditExerciseScreen() {
-  const params = useLocalSearchParams<{ id?: string; name?: string }>();
+  const params = useLocalSearchParams<{ id?: string; name?: string; fromPicker?: string }>();
   const editingId = params.id || null;
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
@@ -118,7 +118,8 @@ export default function EditExerciseScreen() {
       }
       await reloadLibrary(db, true);
       haptics.success();
-      if (editingId) router.back();
+      // From the picker, go back so the new exercise can be selected right away.
+      if (editingId || params.fromPicker) router.back();
       else router.replace(`/exercises/${id}`);
     } catch (e) {
       setSaving(false);
