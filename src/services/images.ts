@@ -48,3 +48,19 @@ export async function pickImageFromLibrary(aspect?: [number, number]): Promise<s
   if (result.canceled) return null;
   return result.assets[0]?.uri ?? null;
 }
+
+/** Opens the camera after asking for permission; null if cancelled or denied. */
+export async function takePhotoWithCamera(aspect?: [number, number]): Promise<string | null> {
+  const permission = await ImagePicker.requestCameraPermissionsAsync();
+  if (!permission.granted) {
+    throw new Error('Permiso de cámara denegado. Puedes activarlo en los ajustes del sistema.');
+  }
+  const result = await ImagePicker.launchCameraAsync({
+    mediaTypes: ['images'],
+    allowsEditing: !!aspect,
+    aspect,
+    quality: 0.8,
+  });
+  if (result.canceled) return null;
+  return result.assets[0]?.uri ?? null;
+}

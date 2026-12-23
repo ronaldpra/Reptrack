@@ -100,3 +100,14 @@ export async function getLatestBodyWeightKg(db: Db): Promise<number | null> {
 export async function deleteBodyMeasurement(db: Db, id: string): Promise<void> {
   await db.runAsync('DELETE FROM body_measurements WHERE id = ?', id);
 }
+
+export async function getBodyMeasurementByDate(
+  db: Db,
+  localDate: string,
+): Promise<BodyMeasurement | null> {
+  const row = await db.getFirstAsync<Row>(
+    'SELECT * FROM body_measurements WHERE local_date = ?',
+    localDate,
+  );
+  return row ? map(row) : null;
+}
