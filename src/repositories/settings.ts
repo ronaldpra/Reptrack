@@ -2,7 +2,7 @@ import type { Db } from '@/database/types';
 import { nowIso } from '@/utils/dates';
 
 /** Known keys for data-level settings stored in `app_settings`. */
-export type SettingKey = 'exercise_catalog_version';
+export type SettingKey = 'exercise_catalog_version' | 'gamification_version';
 
 export async function getSetting(db: Db, key: SettingKey): Promise<string | null> {
   const row = await db.getFirstAsync<{ value: string }>(

@@ -21,6 +21,7 @@ import {
   type ProfileDraft,
 } from '@/features/profile/form';
 import { useProfileUnits } from '@/features/profile/useProfileUnits';
+import { syncGamification } from '@/repositories/gamification';
 import { saveProfile } from '@/repositories/profile';
 import { haptics } from '@/services/haptics';
 import { usePreferences } from '@/stores/preferences';
@@ -69,6 +70,8 @@ export default function EditProfileScreen() {
           profile?.bodyWeightKg === undefined ||
           Math.abs(input.bodyWeightKg - profile.bodyWeightKg) >= 0.05);
       await saveProfile(db, { ...input, bodyWeightKg: weightChanged ? input.bodyWeightKg : null });
+      // Sex and body weight affect rank thresholds.
+      await syncGamification(db).catch(() => {});
       await refreshProfile(db);
       haptics.success();
       router.back();

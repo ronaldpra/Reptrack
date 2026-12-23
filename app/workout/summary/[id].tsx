@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import {
+  Award,
   Check,
   Clock,
   Dumbbell,
@@ -15,8 +16,12 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, StyleSheet, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Button, Card, Screen, SectionHeader, StatTile, TextField } from '@/components/ui';
+import { ACHIEVEMENTS } from '@/features/gamification/achievements';
+import { RankBadge } from '@/features/gamification/components/RankBadge';
+import { RANK_LABELS } from '@/features/gamification/standards';
 import { RECORD_LABELS } from '@/features/workout/records';
 import { useFocusData } from '@/hooks/useFocusData';
+import { getWorkoutGamification } from '@/repositories/gamification';
 import { getWorkoutSummary, setWorkoutNotes } from '@/repositories/workouts';
 import { haptics } from '@/services/haptics';
 import { usePreferences } from '@/stores/preferences';
@@ -30,7 +35,15 @@ export default function WorkoutSummaryScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const unit = usePreferences((s) => s.weightUnit);
-  const { data: summary } = useFocusData(useCallback(() => getWorkoutSummary(db, id), [db, id]));
+  const { data: summary } = useFocusData(
+    useCallback(async () => {
+      const [base, game] = await Promise.all([
+        getWorkoutSummary(db, id),
+        getWorkoutGamification(db, id),
+      ]);
+      return base ? { ...base, game } : null;
+    }, [db, id]),
+  );
   const [notes, setNotes] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -42,7 +55,7 @@ export default function WorkoutSummaryScreen() {
     );
   }
 
-  const { session, stats, records, previous } = summary;
+  const { session, stats, records, previous, game } = summary;
   const noteText = notes ?? session.notes ?? '';
   const vol = (kg: number) => formatNumber(kgToUnit(kg, unit), 0);
 
@@ -114,6 +127,39 @@ export default function WorkoutSummaryScreen() {
             </AppText>
           </Card>
         )}
+
+        {game.rankUps.length > 0 || game.achievementKeys.length > 0 ? (
+          <View>
+            <SectionHeader title="Rangos y logros" />
+            <Card style={styles.list}>
+              {game.rankUps.map((r) => (
+                <View key={`rank-${r.exerciseName}`} style={styles.recordRow}>
+                  <RankBadge rank={r.rank} size="sm" />
+                  <AppText variant="body" style={styles.flex} numberOfLines={2}>
+                    {r.exerciseName} sube a {RANK_LABELS[r.rank]}
+                  </AppText>
+                </View>
+              ))}
+              {game.achievementKeys.map((key) => {
+                const a = ACHIEVEMENTS.find((x) => x.key === key);
+                if (!a) return null;
+                return (
+                  <View key={`ach-${key}`} style={styles.recordRow}>
+                    <View style={styles.trophy}>
+                      <Award size={16} color={colors.onAccent} />
+                    </View>
+                    <View style={styles.flex}>
+                      <AppText variant="bodyStrong">Logro: {a.title}</AppText>
+                      <AppText variant="caption" color="textMuted">
+                        {a.description}
+                      </AppText>
+                    </View>
+                  </View>
+                );
+              })}
+            </Card>
+          </View>
+        ) : null}
 
         {records.length > 0 ? (
           <View>

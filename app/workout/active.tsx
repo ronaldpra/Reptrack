@@ -55,6 +55,7 @@ import {
   uncompleteSet,
   type SessionExercise,
 } from '@/repositories/workouts';
+import { syncGamification } from '@/repositories/gamification';
 import { haptics } from '@/services/haptics';
 import { useActiveWorkout } from '@/stores/activeWorkout';
 import { usePreferences } from '@/stores/preferences';
@@ -274,6 +275,10 @@ export default function ActiveWorkoutScreen() {
     setFinishing(true);
     try {
       await finishWorkout(db, session.id);
+      // Ranks and achievements are derived; a failure here must not lose the workout.
+      await syncGamification(db).catch((e: unknown) =>
+        console.warn('[RepTrack] Gamification sync failed', e),
+      );
       skipRest();
       clear();
       haptics.success();

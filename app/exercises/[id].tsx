@@ -7,6 +7,7 @@ import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, Chip, EmptyState, Screen, SectionHeader } from '@/components/ui';
 import { EQUIPMENT_LABELS, EXERCISE_TYPE_LABELS, MUSCLE_LABELS } from '@/constants/labels';
+import { ExerciseRankSection } from '@/features/gamification/components/ExerciseRankSection';
 import { ExerciseProgressSection } from '@/features/progression/components/ExerciseProgressSection';
 import { ExerciseStatsSection } from '@/features/stats/components/ExerciseStatsSection';
 import { deleteCustomExercise, getExercise } from '@/repositories/exercises';
@@ -143,6 +144,7 @@ export default function ExerciseDetailScreen() {
       <BulletSection title="Errores frecuentes" items={mistakes} color={colors.danger} />
 
       <ExerciseProgressSection exercise={exercise} />
+      <ExerciseRankSection exerciseId={exercise.id} />
       <ExerciseStatsSection exerciseId={exercise.id} />
 
       {exercise.isCustom ? (

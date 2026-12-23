@@ -5,6 +5,7 @@ import { StyleSheet, Switch, View } from 'react-native';
 
 import { AppText, Card, Chip, Screen, SectionHeader } from '@/components/ui';
 import { checkDatabaseHealth, type DatabaseHealth } from '@/database';
+import { LevelCard } from '@/features/gamification/components/LevelCard';
 import { ProfileSummaryCard } from '@/features/profile/components/ProfileSummaryCard';
 import { formatRest } from '@/features/routines/targets';
 import { usePreferences } from '@/stores/preferences';
@@ -22,6 +23,7 @@ export default function ProfileScreen() {
   return (
     <Screen title="Perfil" subtitle="Tus datos y preferencias">
       {profile ? <ProfileSummaryCard profile={profile} /> : null}
+      <LevelCard />
 
       <View>
         <SectionHeader title="Preferencias" />

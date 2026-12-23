@@ -1,12 +1,13 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { migration0001 } from './0001_initial';
+import { migration0002 } from './0002_rank_details';
 
 /**
  * Ordered schema migrations. Index + 1 is the resulting `PRAGMA user_version`.
  * Never edit a shipped migration: append a new one instead.
  */
-export const MIGRATIONS: readonly string[] = [migration0001];
+export const MIGRATIONS: readonly string[] = [migration0001, migration0002];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS.length;
 
