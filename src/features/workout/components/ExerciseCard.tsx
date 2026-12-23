@@ -3,6 +3,8 @@ import { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Card, IconButton, TextField } from '@/components/ui';
+import type { Recommendation } from '@/features/progression/engine';
+import { RecommendationBanner } from '@/features/progression/components/RecommendationBanner';
 import { formatTargets } from '@/features/routines/targets';
 import type { PreviousPerformance, SessionExercise } from '@/repositories/workouts';
 import { colors, radius, spacing } from '@/theme';
@@ -18,6 +20,7 @@ const SHORT_DATE = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'sh
 type Props = {
   exercise: SessionExercise;
   previous: PreviousPerformance | null | undefined;
+  recommendation: Recommendation | undefined;
   unit: WeightUnit;
   onComplete: (
     exercise: SessionExercise,
@@ -33,11 +36,14 @@ type Props = {
   onOpenMenu: (exercise: SessionExercise) => void;
   onAddSet: (exercise: SessionExercise) => void;
   onSaveNotes: (exercise: SessionExercise, notes: string | null) => void;
+  /** Confirmed by the user: fill pending sets with this load. */
+  onApplyWeight: (exercise: SessionExercise, weightKg: number) => void;
 };
 
 export const ExerciseCard = memo(function ExerciseCard({
   exercise,
   previous,
+  recommendation,
   unit,
   onComplete,
   onUncomplete,
@@ -46,6 +52,7 @@ export const ExerciseCard = memo(function ExerciseCard({
   onOpenMenu,
   onAddSet,
   onSaveNotes,
+  onApplyWeight,
 }: Props) {
   const [notesOpen, setNotesOpen] = useState(!!exercise.notes);
   const [notes, setNotes] = useState(exercise.notes ?? '');
@@ -53,6 +60,11 @@ export const ExerciseCard = memo(function ExerciseCard({
   const prevSets = previous?.sets.filter((s) => s.setType !== 'warmup');
   const done = exercise.sets.filter((s) => s.isCompleted).length;
   const hasTargets = exercise.repMin !== null && exercise.repMax !== null;
+  const pending = exercise.sets.filter((s) => !s.isCompleted && s.setType !== 'warmup');
+  const appliedWeight =
+    pending.length > 0 && pending.every((s) => s.weightKg === pending[0]?.weightKg)
+      ? (pending[0]?.weightKg ?? null)
+      : null;
 
   // Working-set numbering skips warm-ups (shown as "C").
   let workingNumber = 0;
@@ -101,6 +113,15 @@ export const ExerciseCard = memo(function ExerciseCard({
             : 'Sin registros anteriores de este ejercicio'}
         </AppText>
       </View>
+
+      {recommendation ? (
+        <RecommendationBanner
+          recommendation={recommendation}
+          unit={unit}
+          appliedWeightKg={appliedWeight}
+          onApply={pending.length > 0 ? (kg) => onApplyWeight(exercise, kg) : undefined}
+        />
+      ) : null}
 
       <View style={styles.columns} importantForAccessibility="no-hide-descendants">
         <AppText variant="caption" color="textFaint" style={styles.colNum}>

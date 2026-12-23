@@ -6,10 +6,14 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { AppText, Card, Chip, Screen, SectionHeader } from '@/components/ui';
 import { checkDatabaseHealth, type DatabaseHealth } from '@/database';
 import { ProfileSummaryCard } from '@/features/profile/components/ProfileSummaryCard';
+import { formatRest } from '@/features/routines/targets';
 import { usePreferences } from '@/stores/preferences';
 import { useProfileStore } from '@/stores/profile';
 import { colors, spacing } from '@/theme';
 import { LENGTH_UNITS, WEIGHT_UNITS } from '@/types/domain';
+
+const REST_OPTIONS = [60, 90, 120, 150, 180, 240] as const;
+const INCREMENT_OPTIONS = [1, 1.25, 2, 2.5, 5] as const;
 
 export default function ProfileScreen() {
   const prefs = usePreferences();
@@ -60,11 +64,68 @@ export default function ProfileScreen() {
               thumbColor={colors.text}
             />
           </PrefRow>
+          <PrefRow label="Aviso al terminar el descanso">
+            <Switch
+              accessibilityLabel="Aviso al terminar el descanso"
+              value={prefs.restNotificationsEnabled}
+              onValueChange={(v) => prefs.update({ restNotificationsEnabled: v })}
+              trackColor={{ true: colors.accent, false: colors.surface3 }}
+              thumbColor={colors.text}
+            />
+          </PrefRow>
+          <PrefBlock
+            label="Descanso por defecto"
+            hint="Se usa en ejercicios sin descanso configurado."
+          >
+            {REST_OPTIONS.map((sec) => (
+              <Chip
+                key={sec}
+                label={formatRest(sec)}
+                selected={prefs.defaultRestSeconds === sec}
+                onPress={() => prefs.update({ defaultRestSeconds: sec })}
+              />
+            ))}
+          </PrefBlock>
+          <PrefBlock
+            label="Incremento de carga sugerido"
+            hint="Para multiarticulares con barra o máquina. En aislamiento y mancuernas se sugiere la mitad (mínimo 1 kg)."
+          >
+            {INCREMENT_OPTIONS.map((kg) => (
+              <Chip
+                key={kg}
+                label={`${String(kg).replace('.', ',')} kg`}
+                selected={prefs.weightIncrementKg === kg}
+                onPress={() => prefs.update({ weightIncrementKg: kg })}
+              />
+            ))}
+          </PrefBlock>
         </Card>
       </View>
 
       <DatabaseStatus />
     </Screen>
+  );
+}
+
+function PrefBlock({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <View style={styles.prefBlock}>
+      <AppText variant="bodyStrong">{label}</AppText>
+      <View style={styles.prefChips}>{children}</View>
+      {hint ? (
+        <AppText variant="caption" color="textFaint">
+          {hint}
+        </AppText>
+      ) : null}
+    </View>
   );
 }
 
@@ -117,6 +178,8 @@ const styles = StyleSheet.create({
   },
   prefLabel: { flex: 1 },
   prefControls: { flexDirection: 'row', gap: spacing.sm },
+  prefBlock: { gap: spacing.sm },
+  prefChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   system: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
 });

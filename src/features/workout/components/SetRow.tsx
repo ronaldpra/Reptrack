@@ -67,6 +67,14 @@ export const SetRow = memo(function SetRow({
   });
   const [errorField, setErrorField] = useState<keyof SetDraft | null>(null);
 
+  // Follow weight changes made outside this row (e.g. an applied recommendation).
+  // Typed values round-trip to the same number, so user input is never overwritten.
+  const [syncedWeight, setSyncedWeight] = useState(set.weightKg);
+  if (set.weightKg !== syncedWeight) {
+    setSyncedWeight(set.weightKg);
+    if (!set.isCompleted) setDraft((d) => ({ ...d, weight: weightToInput(set.weightKg, unit) }));
+  }
+
   const edit = (patch: Partial<SetDraft>) => {
     setDraft((d) => ({ ...d, ...patch }));
     setErrorField(null);

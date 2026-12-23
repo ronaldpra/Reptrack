@@ -1,12 +1,13 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { ChartLine, CircleAlert, Pencil, Trash2 } from 'lucide-react-native';
+import { CircleAlert, Pencil, Trash2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, Chip, EmptyState, Screen, SectionHeader } from '@/components/ui';
 import { EQUIPMENT_LABELS, EXERCISE_TYPE_LABELS, MUSCLE_LABELS } from '@/constants/labels';
+import { ExerciseProgressSection } from '@/features/progression/components/ExerciseProgressSection';
 import { deleteCustomExercise, getExercise } from '@/repositories/exercises';
 import { deleteAppImage, resolveAppImage } from '@/services/images';
 import { useExerciseLibrary } from '@/stores/exercises';
@@ -140,17 +141,7 @@ export default function ExerciseDetailScreen() {
       <BulletSection title="Consejos técnicos" items={tips} color={colors.accent} />
       <BulletSection title="Errores frecuentes" items={mistakes} color={colors.danger} />
 
-      <View>
-        <SectionHeader title="Historial" />
-        <Card>
-          <EmptyState
-            compact
-            icon={ChartLine}
-            title="Sin registros todavía"
-            message="Cuando entrenes este ejercicio verás aquí tu evolución, récords y 1RM estimado."
-          />
-        </Card>
-      </View>
+      <ExerciseProgressSection exercise={exercise} />
 
       {exercise.isCustom ? (
         <View style={styles.actions}>

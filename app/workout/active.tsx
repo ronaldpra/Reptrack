@@ -76,7 +76,7 @@ type Sheet = { title: string; options: ActionSheetOption[] } | null;
 export default function ActiveWorkoutScreen() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
-  const { session, previous, error, load, refresh, clear } = useActiveWorkout();
+  const { session, previous, recommendations, error, load, refresh, clear } = useActiveWorkout();
   const unit = usePreferences((s) => s.weightUnit);
   const keepAwake = usePreferences((s) => s.keepScreenAwake);
   const defaultRest = usePreferences((s) => s.defaultRestSeconds);
@@ -154,6 +154,18 @@ export default function ActiveWorkoutScreen() {
   };
 
   const onUncomplete = (set: WorkoutSet) => run(uncompleteSet(db, set.id));
+
+  /** User-confirmed: pre-fill the load of the pending working sets (reps stay as typed). */
+  const applyWeight = (exercise: SessionExercise, weightKg: number) => {
+    haptics.success();
+    run(
+      Promise.all(
+        exercise.sets
+          .filter((s) => !s.isCompleted && s.setType !== 'warmup')
+          .map((s) => saveSetValues(db, s.id, { weightKg, reps: s.reps, rir: s.rir })),
+      ),
+    );
+  };
 
   const onSaveDraft = (
     set: WorkoutSet,
@@ -362,6 +374,7 @@ export default function ActiveWorkoutScreen() {
                 key={ex.id}
                 exercise={ex}
                 previous={previous.get(ex.exerciseId)}
+                recommendation={recommendations.get(ex.id)}
                 unit={unit}
                 onComplete={onComplete}
                 onUncomplete={onUncomplete}
@@ -370,6 +383,7 @@ export default function ActiveWorkoutScreen() {
                 onOpenMenu={openExerciseMenu}
                 onAddSet={(e) => run(addSet(db, e.id))}
                 onSaveNotes={(e, notes) => run(setWorkoutExerciseNotes(db, e.id, notes))}
+                onApplyWeight={applyWeight}
               />
             ))
           )}
