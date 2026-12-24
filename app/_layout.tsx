@@ -1,4 +1,4 @@
-import { Stack, ThemeProvider } from 'expo-router';
+import { Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider, useSQLiteContext } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -14,6 +14,21 @@ import { colors, navigationTheme, spacing } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 initNotifications().catch(() => {});
+
+/** Last-resort screen for render errors: data stays in SQLite, so retrying is safe. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <View style={styles.error}>
+      <AppText variant="heading" align="center">
+        Algo ha fallado
+      </AppText>
+      <AppText variant="body" color="textMuted" align="center">
+        Tus datos están guardados en el teléfono. Detalle: {error.message}
+      </AppText>
+      <Button label="Reintentar" onPress={retry} />
+    </View>
+  );
+}
 
 export default function RootLayout() {
   return (

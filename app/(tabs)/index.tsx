@@ -14,6 +14,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BarChart, ChartCard, formatCompact } from '@/components/charts';
 import { AppText, Card, EmptyState, Screen, SectionHeader, StatTile } from '@/components/ui';
+import { DemoBanner } from '@/features/demo/DemoBanner';
 import { TodayCard } from '@/features/home/TodayCard';
 import { bucketize, rangeFor, totals, weeklyStreak } from '@/features/stats/aggregate';
 import { RECORD_LABELS } from '@/features/workout/records';
@@ -45,7 +46,7 @@ export default function HomeScreen() {
   const unit = usePreferences((s) => s.weightUnit);
   const [selectedWeek, setSelectedWeek] = useState<number | null>(null);
 
-  const { data } = useFocusData(
+  const { data, reload } = useFocusData(
     useCallback(async () => {
       const today = new Date();
       const weekRange = { from: toLocalDateKey(startOfWeek(today)), to: toLocalDateKey(today) };
@@ -72,6 +73,7 @@ export default function HomeScreen() {
       title={name ? `${greetingFor(now)}, ${name}` : greetingFor(now)}
     >
       <TodayCard />
+      <DemoBanner onRemoved={reload} />
 
       <View>
         <SectionHeader title="Esta semana" />

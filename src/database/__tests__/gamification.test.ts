@@ -57,7 +57,7 @@ async function bench(
 describe('gamification repository', () => {
   it('migrates to v2 with rank detail columns', async () => {
     const db = await setup();
-    expect(LATEST_SCHEMA_VERSION).toBe(2);
+    expect(LATEST_SCHEMA_VERSION).toBeGreaterThanOrEqual(2);
     const cols = (
       db.raw.prepare('PRAGMA table_info(exercise_ranks)').all() as { name: string }[]
     ).map((c) => c.name);

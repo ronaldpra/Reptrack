@@ -44,6 +44,7 @@ import {
   type Bucket,
   type PeriodKey,
 } from '@/features/stats/aggregate';
+import { DemoBanner } from '@/features/demo/DemoBanner';
 import { OptionChips, PeriodChips } from '@/features/stats/components/PeriodChips';
 import { useFocusData } from '@/hooks/useFocusData';
 import {
@@ -86,7 +87,7 @@ export default function ProgressScreen() {
   const [selectedBucket, setSelectedBucket] = useState<number | null>(null);
   const [selectedWeight, setSelectedWeight] = useState<number | null>(null);
 
-  const { data } = useFocusData(
+  const { data, reload } = useFocusData(
     useCallback(async () => {
       const range = rangeFor(period);
       const [summaries, dates, muscles, exercises, bodyWeight] = await Promise.all([
@@ -199,6 +200,7 @@ export default function ProgressScreen() {
         />
       </View>
 
+      <DemoBanner onRemoved={reload} />
       <PeriodChips value={period} onChange={changePeriod} />
 
       {dates.length === 0 ? (

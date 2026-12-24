@@ -1,154 +1,115 @@
 # RepTrack
 
-Aplicación personal de seguimiento de entrenamiento y musculación para Android. Funciona **100 % offline**: todos los datos se guardan localmente en SQLite, sin servidores ni servicios externos.
+Aplicación personal de seguimiento de entrenamiento y musculación para Android. Funciona **100 % offline**: todos los datos se guardan localmente en SQLite, sin servidores, cuentas ni servicios externos.
 
-Funcionalidades previstas: registro de entrenamientos, rutinas, biblioteca de ejercicios, sobrecarga progresiva, estadísticas y gráficos, historial, rangos y logros, seguimiento corporal y fotografías de progreso.
+## Funcionalidades
 
-> Estado actual: **fase 0 — entorno preparado**. Aún no hay funcionalidades; la pantalla inicial es una comprobación temporal del entorno (SQLite, iconos, SVG, animaciones).
+- **Entrenamiento en vivo**: series con peso, repeticiones y RIR; última sesión visible; un toque repite lo anterior; superseries; sustituir o añadir ejercicios; temporizador de descanso con aviso local; pausa; recuperación automática si la app se cierra.
+- **Sobrecarga progresiva** (doble progresión): peso sugerido con su motivo y estado del ejercicio (progresando, estable, posible estancamiento). Nunca se aplica sin confirmación.
+- **Rutinas**: plantillas (Push Pull Legs, Torso/Pierna, Full Body, Arnold) o desde cero, días con día de la semana, arrastrar y soltar, series, rango de repeticiones, descanso, RIR y notas.
+- **Biblioteca** de 85 ejercicios con instrucciones, consejos y errores frecuentes; búsqueda, filtros y ejercicios propios con imagen.
+- **Estadísticas**: generales, por ejercicio (1RM estimado, récords), por grupo muscular, mapa muscular, calendario y evolución del peso corporal, con filtro por periodos.
+- **Rangos y logros**: rango por ejercicio con estándares transparentes, experiencia, niveles y 21 logros.
+- **Perfil corporal**: medidas, fotos de progreso con comparación por fechas.
+- **Copias de seguridad** en JSON con suma de verificación, fusión sin duplicados o reemplazo completo.
 
 ## Tecnologías
 
-| Área              | Tecnología                                                            |
-| ----------------- | --------------------------------------------------------------------- |
-| Base              | React Native 0.88, Expo SDK 58, TypeScript 6 (estricto)               |
-| Navegación        | Expo Router (rutas tipadas)                                           |
-| Persistencia      | Expo SQLite                                                           |
-| Estado            | Zustand                                                               |
-| UI                | React Native Reanimated 4, React Native SVG, Lucide React Native      |
-| Nativo            | Expo Image Picker, Expo Notifications, Expo File System, Expo Sharing |
-| Calidad de código | ESLint (eslint-config-expo) + Prettier                                |
+| Área         | Tecnología                                                                  |
+| ------------ | --------------------------------------------------------------------------- |
+| Base         | React Native 0.88, Expo SDK 58, TypeScript 6 (estricto), React Compiler     |
+| Navegación   | Expo Router (rutas tipadas)                                                 |
+| Persistencia | Expo SQLite (datos), `expo-sqlite/kv-store` (preferencias)                  |
+| Estado       | Zustand                                                                     |
+| UI           | Reanimated 4, Gesture Handler 3, React Native SVG, Lucide                   |
+| Nativo       | Image Picker, Notifications, File System, Sharing, Document Picker, Haptics |
+| Calidad      | ESLint, Prettier, Jest (`jest-expo`; BD probada con `node:sqlite`)          |
 
-## Requisitos del entorno
+## Requisitos
 
-- Node.js ≥ 20 (probado con 24.14)
-- npm ≥ 10 (probado con 11.11)
-- Git
-- Android Studio con Android SDK (API 36), Platform Tools (`adb`) y NDK
-- JDK 17+ — se recomienda el JBR incluido en Android Studio
-- Variables de entorno recomendadas:
-  - `ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk`
-  - `JAVA_HOME=C:\Program Files\Android\Android Studio\jbr`
-- Dispositivo Android con depuración USB activada, o un emulador (AVD)
-
-## Instalación
+- Node.js ≥ 22.5 (las pruebas de base de datos usan `node:sqlite`; probado con 24.14)
+- Para compilar en local: Android Studio con SDK (API 36), Platform Tools y JDK 17 (el JBR de Android Studio). Para compilar en la nube basta una cuenta gratuita de Expo.
 
 ```bash
-git clone <repo> RepTrack
-cd RepTrack
 npm install
 ```
 
 ## Comandos
 
-| Comando                | Descripción                                        |
-| ---------------------- | -------------------------------------------------- |
-| `npm start`            | Inicia Metro (servidor de desarrollo)              |
-| `npm run android`      | Compila el development build, lo instala y lo abre |
-| `npm run typecheck`    | Comprueba tipos con `tsc --noEmit`                 |
-| `npm run lint`         | ESLint                                             |
-| `npm run format`       | Formatea con Prettier                              |
-| `npm run format:check` | Verifica formato                                   |
-| `npm run doctor`       | Ejecuta `expo-doctor`                              |
+| Comando             | Descripción                                                  |
+| ------------------- | ------------------------------------------------------------ |
+| `npm start`         | Metro (servidor de desarrollo)                               |
+| `npm run android`   | Compila, instala y abre la app en el móvil o emulador        |
+| `npm run check`     | Tipos + lint + formato + pruebas (ejecutar antes de subir)   |
+| `npm test`          | Pruebas unitarias e integración con SQLite                   |
+| `npm run typecheck` | `tsc --noEmit`                                               |
+| `npm run lint`      | ESLint                                                       |
+| `npm run format`    | Prettier                                                     |
+| `npm run doctor`    | `expo-doctor`                                                |
+| `npm run icons`     | Regenera icono, icono adaptativo y splash (sin dependencias) |
+| `npm run build:apk` | APK instalable con EAS (perfil `preview`)                    |
 
-## Ejecutar en Android
+> Si `npm run lint` informa de un import inexistente tras crear archivos, borra `.expo/cache/eslint`.
 
-RepTrack usa módulos nativos (SQLite, notificaciones…), así que se ejecuta como **development build**, no en Expo Go.
+## Ejecutar en el móvil (desarrollo)
 
-1. Conecta el móvil por USB (depuración USB activada) o arranca un emulador. Comprueba con `adb devices`.
-2. Ejecuta:
+RepTrack usa módulos nativos, así que **no funciona en Expo Go**.
 
-   ```bash
-   npm run android
-   ```
+1. Activa la depuración USB, conecta el móvil y comprueba `adb devices`.
+2. `npm run android`. Genera `android/` (Continuous Native Generation, en `.gitignore`), compila, instala y arranca Metro.
+3. Después, si no cambian dependencias nativas, basta con `npm start`.
 
-   Esto genera `android/` (Continuous Native Generation), compila, instala la app y arranca Metro.
+La configuración nativa se hace en `app.json`; nunca se edita `android/` a mano.
 
-3. En siguientes sesiones, si no cambiaron dependencias nativas, basta con `npm start` y abrir la app instalada.
+## Generar el APK
 
-Compilación manual (más rápida, sólo la arquitectura del dispositivo):
+**En la nube con EAS** (no necesita Android Studio):
+
+```bash
+npx eas-cli@latest login            # cuenta gratuita de Expo
+npm run build:apk                   # = eas build -p android --profile preview
+```
+
+Al terminar, EAS muestra un enlace y un QR para descargar el `.apk` e instalarlo (permite "instalar apps desconocidas"). Perfiles en `eas.json`: `preview` → APK; `production` → AAB (Play Store).
+
+**En local** (con Android Studio instalado):
 
 ```bash
 npx expo prebuild --platform android
-cd android
-./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb reverse tcp:8081 tcp:8081
-cd .. && npm start
+cd android && ./gradlew assembleRelease
+# APK: android/app/build/outputs/apk/release/app-release.apk
 ```
 
-La carpeta `android/` es generada y está en `.gitignore`. La configuración nativa (paquete, permisos, plugins) se hace en `app.json`, nunca editando `android/` a mano.
+Sin un keystore propio, el APK release local se firma con la clave de depuración: válido para uso personal, no para publicar. Para actualizar la app sin perder datos, instala siempre APKs firmados con la misma clave (EAS la conserva por ti).
 
-## Estructura de carpetas
+## Arquitectura
 
 ```
-RepTrack/
-├── app/                  # Rutas de Expo Router (cada archivo = pantalla)
-│   ├── _layout.tsx       # Layout raíz: GestureHandler + SQLiteProvider + Stack
-│   ├── index.tsx         # Pantalla temporal de comprobación del entorno
-│   └── +not-found.tsx
-├── src/                  # Código no-ruta (alias @/* → src/*)
-│   ├── components/       # Componentes UI reutilizables
-│   ├── constants/        # Tema, colores, constantes
-│   ├── database/         # Conexión SQLite, migraciones, health check
-│   ├── features/         # Módulos por funcionalidad (workouts, routines…)
-│   ├── hooks/            # Hooks compartidos
-│   ├── repositories/     # Acceso a datos (SQL) por entidad
-│   ├── services/         # Lógica de dominio y servicios nativos
-│   ├── stores/           # Stores de Zustand
-│   ├── types/            # Tipos compartidos
-│   └── utils/            # Utilidades puras
-├── assets/               # Iconos, splash, imágenes
-├── app.json              # Configuración Expo (Android, plugins, permisos)
-├── eslint.config.js
-├── .prettierrc.json
-└── tsconfig.json
+app/                        Rutas (cada archivo = pantalla)
+├── _layout.tsx             Raíz: SQLite, migraciones, guardas onboarding/tabs, ErrorBoundary
+├── onboarding/             Asistente inicial
+├── (tabs)/                 Inicio · Rutinas · Entrenar · Progreso · Perfil
+├── exercises/              Biblioteca, ficha, editor y selector
+└── workout/                Sesión en vivo y resumen
+src/
+├── components/ui|charts    Componentes reutilizables y gráficos SVG
+├── database/               Migraciones, catálogo de ejercicios (seed), init
+├── repositories/           SQL por entidad (único lugar con consultas)
+├── features/               Lógica pura por dominio (progresión, stats, rangos, backup…) + componentes
+├── services/               Módulos nativos (imágenes, notificaciones, backup, hápticos)
+├── stores/                 Zustand (estado de UI; SQLite es la fuente de verdad)
+└── theme/ utils/ types/
+scripts/generate-icons.mjs  Rasterizador del icono
 ```
 
-### Base de datos
+### Datos
 
-- Archivo: `reptrack.db` (sandbox de la app).
-- Al arrancar, `SQLiteProvider` ejecuta `migrateDbIfNeeded`: activa WAL y claves foráneas y aplica migraciones pendientes según `PRAGMA user_version`.
-- Las migraciones se añaden en `src/database/migrations.ts` (lista ordenada; nunca modificar una ya publicada).
+- `reptrack.db` en el almacenamiento privado de la app. Unidades internas: kg y cm (la conversión a lb/in es solo de presentación). Instantes en ISO UTC; días en `YYYY-MM-DD` local.
+- Migraciones en `src/database/migrations/` (`PRAGMA user_version`; nunca editar una publicada). Cada migración es atómica.
+- Claves foráneas y restricciones `CHECK` en todo el esquema: una serie completada siempre tiene peso y repeticiones, solo puede haber un entrenamiento en curso y una rutina activa, una medida por día.
+- Rangos y logros son **derivados**: se recalculan del historial (`syncGamification`) al terminar un entrenamiento, al editar perfil o medidas y al importar.
+- Datos de demostración: opcionales (Perfil → Datos), marcados con `is_demo = 1` y nombre «Demo ·», con aviso visible y borrado en un toque.
 
-## Dependencias instaladas
+## Pruebas
 
-**Producción**
-
-| Paquete                        | Versión |
-| ------------------------------ | ------- |
-| expo                           | 58.1.3  |
-| react                          | 19.3.0  |
-| react-native                   | 0.88.2  |
-| expo-router                    | 58.1.0  |
-| expo-sqlite                    | 58.0.19 |
-| zustand                        | 5.1.0   |
-| react-native-reanimated        | 4.7.1   |
-| react-native-worklets          | 0.13.0  |
-| react-native-svg               | 15.16.0 |
-| lucide-react-native            | 1.91.0  |
-| expo-image-picker              | 58.0.10 |
-| expo-notifications             | 58.1.11 |
-| expo-file-system               | 58.0.18 |
-| expo-sharing                   | 58.0.24 |
-| expo-image                     | 58.0.19 |
-| expo-constants                 | 58.0.16 |
-| expo-font                      | 58.0.12 |
-| expo-linking                   | 58.0.17 |
-| expo-splash-screen             | 58.0.15 |
-| expo-status-bar                | 58.0.6  |
-| expo-system-ui                 | 58.0.7  |
-| react-native-gesture-handler   | 3.3.0   |
-| react-native-safe-area-context | 5.11.1  |
-| react-native-screens           | 4.31.0  |
-
-**Desarrollo**
-
-| Paquete                | Versión |
-| ---------------------- | ------- |
-| typescript             | 6.0.3   |
-| @types/react           | 19.3.3  |
-| eslint                 | 9.39.5  |
-| eslint-config-expo     | 58.0.4  |
-| prettier               | 3.10.2  |
-| eslint-config-prettier | 10.2.0  |
-| eslint-plugin-prettier | 5.5.7   |
+`npm test` ejecuta lógica pura y repositorios contra el esquema real en SQLite en memoria (`node:sqlite`): migraciones, restricciones, flujo completo de entrenamiento, récords, progresión, estadísticas, rangos y copias de seguridad.

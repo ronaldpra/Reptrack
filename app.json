@@ -8,9 +8,7 @@
     "scheme": "reptrack",
     "userInterfaceStyle": "dark",
     "platforms": ["android", "ios"],
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
+    "ios": {},
     "android": {
       "package": "com.reptrack.app",
       "versionCode": 1,
@@ -49,6 +47,7 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "backgroundColor": "#0A0A0B"
+    "backgroundColor": "#0A0A0B",
+    "description": "Seguimiento personal de entrenamiento de fuerza, 100 % offline."
   }
 }

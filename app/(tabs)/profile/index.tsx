@@ -1,11 +1,13 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { router } from 'expo-router';
-import { Database, HardDriveDownload } from 'lucide-react-native';
+import { Database, FlaskConical, HardDriveDownload } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Alert, StyleSheet, Switch, View } from 'react-native';
 
 import { AppText, Card, Chip, NavRow, Screen, SectionHeader } from '@/components/ui';
 import { checkDatabaseHealth, type DatabaseHealth } from '@/database';
+import { hasDemoData, removeDemoData, seedDemoData } from '@/repositories/demo';
+import { syncGamification } from '@/repositories/gamification';
 import { BodySummaryCard } from '@/features/body/components/BodySummaryCard';
 import { LevelCard } from '@/features/gamification/components/LevelCard';
 import { ProfileSummaryCard } from '@/features/profile/components/ProfileSummaryCard';
@@ -115,6 +117,8 @@ export default function ProfileScreen() {
           subtitle="Exportar o importar todos tus datos"
           onPress={() => router.push('/profile/backup')}
         />
+        <View style={styles.navGap} />
+        <DemoDataRow />
       </View>
 
       <DatabaseStatus />
@@ -183,7 +187,46 @@ function DatabaseStatus() {
   );
 }
 
+/** Loads or removes clearly-flagged sample workouts (for exploring charts). */
+function DemoDataRow() {
+  const db = useSQLiteContext();
+  const toggle = async () => {
+    const present = await hasDemoData(db);
+    Alert.alert(
+      present ? 'Eliminar datos de demostración' : 'Cargar datos de demostración',
+      present
+        ? 'Se borrarán los entrenamientos «Demo ·». Tus datos reales no se tocan.'
+        : 'Se añadirán 24 entrenamientos de ejemplo (8 semanas) marcados como «Demo ·» para explorar las gráficas. Aparecerá un aviso mientras existan y podrás borrarlos aquí.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: present ? 'Eliminar' : 'Cargar',
+          style: present ? 'destructive' : 'default',
+          onPress: async () => {
+            try {
+              if (present) await removeDemoData(db);
+              else await seedDemoData(db);
+              await syncGamification(db).catch(() => {});
+            } catch (e) {
+              Alert.alert('Error', e instanceof Error ? e.message : String(e));
+            }
+          },
+        },
+      ],
+    );
+  };
+  return (
+    <NavRow
+      icon={FlaskConical}
+      title="Datos de demostración"
+      subtitle="Cargar o eliminar entrenamientos de ejemplo"
+      onPress={toggle}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
+  navGap: { height: spacing.sm },
   prefs: { gap: spacing.lg },
   prefRow: {
     flexDirection: 'row',
