@@ -8,7 +8,9 @@ import { upsertBodyMeasurement } from '@/repositories/bodyMeasurements';
 import {
   getBodyWeightSeries,
   getExerciseSeries,
+  getMuscleDays,
   getMuscleStats,
+  listExercisesForMuscle,
   listRecentRecords,
   listTrainedExercises,
   listWorkoutDates,
@@ -99,5 +101,23 @@ describe('stats repository', () => {
       { localDate: '2026-12-01', weightKg: 80.2 },
       { localDate: '2026-12-10', weightKg: 81 },
     ]);
+  });
+});
+
+describe('muscle detail queries', () => {
+  it('weights secondary sets by half and lists related exercises', async () => {
+    const db = await setup();
+    await benchSession(db, '2026-12-01', 100);
+    expect(await getMuscleDays(db, 'triceps', ALL)).toEqual([
+      { localDate: '2026-12-01', sets: 1, volumeKg: 0 },
+    ]);
+    expect(await getMuscleDays(db, 'chest', ALL)).toEqual([
+      { localDate: '2026-12-01', sets: 2, volumeKg: 1400 },
+    ]);
+    const related = await listExercisesForMuscle(db, 'triceps', ALL);
+    expect(related).toMatchObject([
+      { exerciseId: 'bench_press_barbell', isPrimary: false, sets: 2 },
+    ]);
+    expect(await getMuscleDays(db, 'calves', ALL)).toEqual([]);
   });
 });

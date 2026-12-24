@@ -6,6 +6,7 @@ export { Chip, type ChipProps } from './Chip';
 export { DateStepper, type DateStepperProps } from './DateStepper';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { IconButton, type IconButtonProps } from './IconButton';
+export { NavRow, type NavRowProps } from './NavRow';
 export { OptionCard, type OptionCardProps } from './OptionCard';
 export { PressableScale, type PressableScaleProps } from './PressableScale';
 export { Screen, type ScreenProps } from './Screen';

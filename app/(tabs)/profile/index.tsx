@@ -1,9 +1,10 @@
 import { useSQLiteContext } from 'expo-sqlite';
-import { Database } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Database, HardDriveDownload } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
-import { AppText, Card, Chip, Screen, SectionHeader } from '@/components/ui';
+import { AppText, Card, Chip, NavRow, Screen, SectionHeader } from '@/components/ui';
 import { checkDatabaseHealth, type DatabaseHealth } from '@/database';
 import { BodySummaryCard } from '@/features/body/components/BodySummaryCard';
 import { LevelCard } from '@/features/gamification/components/LevelCard';
@@ -104,6 +105,16 @@ export default function ProfileScreen() {
             ))}
           </PrefBlock>
         </Card>
+      </View>
+
+      <View>
+        <SectionHeader title="Datos" />
+        <NavRow
+          icon={HardDriveDownload}
+          title="Copia de seguridad"
+          subtitle="Exportar o importar todos tus datos"
+          onPress={() => router.push('/profile/backup')}
+        />
       </View>
 
       <DatabaseStatus />

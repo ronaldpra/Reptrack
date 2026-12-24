@@ -2,11 +2,13 @@ import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import {
   CalendarCheck,
+  CalendarDays,
   ChartLine,
   ChevronRight,
   Clock,
   Flame,
   Medal,
+  PersonStanding,
   Repeat,
   Scale,
   Weight,
@@ -22,7 +24,15 @@ import {
   LineChart,
   type BarDatum,
 } from '@/components/charts';
-import { AppText, Card, EmptyState, Screen, SectionHeader, StatTile } from '@/components/ui';
+import {
+  AppText,
+  Card,
+  EmptyState,
+  NavRow,
+  Screen,
+  SectionHeader,
+  StatTile,
+} from '@/components/ui';
 import { MUSCLE_LABELS } from '@/constants/labels';
 import {
   bucketize,
@@ -174,6 +184,21 @@ export default function ProgressScreen() {
 
   return (
     <Screen title="Progreso" subtitle="Estadísticas de tus entrenamientos">
+      <View style={styles.navs}>
+        <NavRow
+          icon={CalendarDays}
+          title="Calendario"
+          subtitle="Días entrenados y de descanso"
+          onPress={() => router.push('/progress/calendar')}
+        />
+        <NavRow
+          icon={PersonStanding}
+          title="Mapa muscular"
+          subtitle="Actividad por grupo muscular"
+          onPress={() => router.push('/progress/muscles')}
+        />
+      </View>
+
       <PeriodChips value={period} onChange={changePeriod} />
 
       {dates.length === 0 ? (
@@ -318,6 +343,7 @@ export default function ProgressScreen() {
 }
 
 const styles = StyleSheet.create({
+  navs: { gap: spacing.sm },
   grid: { gap: spacing.md },
   row: { flexDirection: 'row', gap: spacing.md },
   section: { gap: spacing.md },
