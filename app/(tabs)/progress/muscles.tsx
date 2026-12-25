@@ -102,7 +102,7 @@ export default function MuscleMapScreen() {
             Series/sem.
           </AppText>
           <View style={styles.legendItem}>
-            <View style={[styles.swatch, { backgroundColor: colors.surface3 }]} />
+            <View style={[styles.swatch, { backgroundColor: '#2C2C31' }]} />
             <AppText variant="caption" color="textMuted">
               0
             </AppText>
@@ -114,7 +114,7 @@ export default function MuscleMapScreen() {
                   styles.swatch,
                   {
                     backgroundColor: colors.accent,
-                    opacity: 0.25 + ((i + 1) / STEPS.length) * 0.75,
+                    opacity: 0.3 + ((i + 1) / STEPS.length) * 0.7,
                   },
                 ]}
               />

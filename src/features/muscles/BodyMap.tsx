@@ -1,66 +1,50 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
+import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { AppText } from '@/components/ui';
 import { MUSCLE_LABELS } from '@/constants/labels';
 import { colors, spacing } from '@/theme';
 import type { MuscleGroup } from '@/types/domain';
 
+import geometry from './bodyGeometry.json';
+
 /**
- * Simplified anatomical map drawn with basic shapes (original artwork, not anatomy-exact).
- * Each region is a tap target for its muscle group; color encodes weekly sets.
+ * Stylised anatomical map (original artwork, not anatomy-exact): front and back views.
+ * Each muscle group is a tap target; fill opacity encodes weekly sets (one hue).
+ * Geometry lives in bodyGeometry.json; `npm run preview:bodymap` renders it for tuning.
  */
 
-type Shape =
-  { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number } | { kind: 'path'; d: string };
+type ShapeGroup = { single?: string[]; mirror?: string[] };
+type View_ = 'front' | 'back';
 
-type Region = { muscle: MuscleGroup; shapes: Shape[] };
-
-const mirror = (cx: number, cy: number, rx: number, ry: number): Shape[] => [
-  { kind: 'ellipse', cx, cy, rx, ry },
-  { kind: 'ellipse', cx: 100 - cx, cy, rx, ry },
-];
-
-const FRONT: Region[] = [
-  { muscle: 'shoulders', shapes: mirror(30, 41, 8, 7) },
-  {
-    muscle: 'chest',
-    shapes: [
-      { kind: 'path', d: 'M37 38 H49 V55 Q43 58 37 54 Z' },
-      { kind: 'path', d: 'M51 38 H63 V54 Q57 58 51 55 Z' },
-    ],
-  },
-  { muscle: 'biceps', shapes: mirror(25, 59, 5, 10) },
-  { muscle: 'forearms', shapes: mirror(21, 83, 4.5, 11) },
-  { muscle: 'abs', shapes: [{ kind: 'path', d: 'M41 59 H59 V90 Q50 96 41 90 Z' }] },
-  { muscle: 'quads', shapes: mirror(42, 124, 7.5, 22) },
-  { muscle: 'calves', shapes: mirror(42, 171, 5, 15) },
-];
-
-const BACK: Region[] = [
-  { muscle: 'shoulders', shapes: mirror(30, 41, 8, 7) },
-  { muscle: 'back', shapes: [{ kind: 'path', d: 'M38 35 H62 L64 52 L58 86 H42 L36 52 Z' }] },
-  { muscle: 'triceps', shapes: mirror(25, 59, 5, 10) },
-  { muscle: 'forearms', shapes: mirror(21, 83, 4.5, 11) },
-  { muscle: 'glutes', shapes: mirror(43, 100, 8, 9) },
-  { muscle: 'hamstrings', shapes: mirror(42, 129, 7, 18) },
-  { muscle: 'calves', shapes: mirror(42, 170, 5.5, 16) },
-];
-
-/** Neutral body silhouette under the muscle regions. */
-function Silhouette() {
-  const fill = colors.surface2;
-  return (
-    <G>
-      <Circle cx={50} cy={15} r={10} fill={fill} />
-      <Rect x={45} y={24} width={10} height={8} fill={fill} />
-      <Path d="M28 33 H72 Q76 34 76 42 L66 92 H34 L24 42 Q24 34 28 33 Z" fill={fill} />
-      <Rect x={17} y={46} width={14} height={50} rx={7} fill={fill} />
-      <Rect x={69} y={46} width={14} height={50} rx={7} fill={fill} />
-      <Path d="M34 90 H66 L62 196 H52 L50 112 L48 196 H38 Z" fill={fill} />
-    </G>
+/** Mirrors an absolute M/L/C/Z path across the vertical axis (x → 100 − x). */
+function mirrorPath(d: string): string {
+  let i = 0;
+  return d.replace(/-?\d*\.?\d+/g, (n) =>
+    i++ % 2 === 0 ? String(Number((100 - Number(n)).toFixed(2))) : n,
   );
 }
+
+function expand(g: ShapeGroup): string[] {
+  const mirror = g.mirror ?? [];
+  return [...(g.single ?? []), ...mirror, ...mirror.map(mirrorPath)];
+}
+
+// Precomputed once: geometry is static.
+const SILHOUETTE = expand(geometry.silhouette);
+const VIEWS: Record<View_, { muscle: MuscleGroup; paths: string[] }[]> = {
+  front: Object.entries(geometry.front).map(([muscle, g]) => ({
+    muscle: muscle as MuscleGroup,
+    paths: expand(g),
+  })),
+  back: Object.entries(geometry.back).map(([muscle, g]) => ({
+    muscle: muscle as MuscleGroup,
+    paths: expand(g),
+  })),
+};
+
+const UNTRAINED = '#2C2C31';
+const OUTLINE = colors.borderStrong;
 
 export type Intensity = (muscle: MuscleGroup) => number;
 
@@ -72,35 +56,70 @@ type Props = {
 };
 
 function Figure({
-  regions,
+  view,
   title,
   intensity,
   selected,
   onSelect,
-}: Props & { regions: Region[]; title: string }) {
+}: Props & { view: View_; title: string }) {
+  const id = `${view}-`;
   return (
     <View style={styles.figure}>
-      <Svg width="100%" height="100%" viewBox="0 0 100 200">
-        <Silhouette />
-        {regions.map((r) => {
-          const level = intensity(r.muscle);
-          const isSelected = selected === r.muscle;
-          const common = {
-            fill: level > 0 ? colors.accent : colors.surface3,
-            fillOpacity: level > 0 ? 0.25 + level * 0.75 : 1,
-            stroke: isSelected ? colors.text : colors.bg,
-            strokeWidth: isSelected ? 1.6 : 0.8,
-            onPress: () => onSelect(r.muscle),
-          };
+      <Svg width="100%" height="100%" viewBox={geometry.viewBox}>
+        <Defs>
+          <LinearGradient id={`${id}body`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#202024" />
+            <Stop offset="1" stopColor="#18181B" />
+          </LinearGradient>
+          <LinearGradient id={`${id}trained`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#D4FA5C" />
+            <Stop offset="1" stopColor={colors.accentPressed} />
+          </LinearGradient>
+        </Defs>
+
+        {/* Outline pass then fill pass: only the outer contour stays visible. */}
+        {SILHOUETTE.map((d, i) => (
+          <Path key={`o${i}`} d={d} fill={OUTLINE} stroke={OUTLINE} strokeWidth={1} />
+        ))}
+        {SILHOUETTE.map((d, i) => (
+          <Path key={`f${i}`} d={d} fill={`url(#${id}body)`} />
+        ))}
+
+        {VIEWS[view].map(({ muscle, paths }) => {
+          const level = intensity(muscle);
+          const isSelected = selected === muscle;
+          const fill = level > 0 ? `url(#${id}trained)` : UNTRAINED;
+          const fillOpacity = level > 0 ? 0.3 + level * 0.7 : 1;
           return (
-            <G key={r.muscle} accessibilityLabel={MUSCLE_LABELS[r.muscle]}>
-              {r.shapes.map((s, i) =>
-                s.kind === 'ellipse' ? (
-                  <Ellipse key={i} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} {...common} />
-                ) : (
-                  <Path key={i} d={s.d} {...common} />
-                ),
-              )}
+            <G
+              key={muscle}
+              onPress={() => onSelect(muscle)}
+              accessibilityLabel={MUSCLE_LABELS[muscle]}
+            >
+              {isSelected
+                ? paths.map((d, i) => (
+                    <Path
+                      key={`g${i}`}
+                      d={d}
+                      fill="none"
+                      stroke={colors.accent}
+                      strokeOpacity={0.35}
+                      strokeWidth={3}
+                      strokeLinejoin="round"
+                    />
+                  ))
+                : null}
+              {paths.map((d, i) => (
+                <Path
+                  key={i}
+                  d={d}
+                  fill={fill}
+                  fillOpacity={fillOpacity}
+                  stroke={isSelected ? colors.text : colors.bg}
+                  strokeWidth={isSelected ? 0.9 : 0.6}
+                  strokeLinejoin="round"
+                />
+              ))}
             </G>
           );
         })}
@@ -115,13 +134,14 @@ function Figure({
 export function BodyMap(props: Props) {
   return (
     <View style={styles.wrap} importantForAccessibility="no-hide-descendants">
-      <Figure {...props} regions={FRONT} title="Frontal" />
-      <Figure {...props} regions={BACK} title="Posterior" />
+      <Figure {...props} view="front" title="Frontal" />
+      <Figure {...props} view="back" title="Posterior" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', gap: spacing.md },
-  figure: { flex: 1, aspectRatio: 0.5, gap: spacing.xs },
+  // Matches the 100 × 214 viewBox, plus room for the caption.
+  figure: { flex: 1, aspectRatio: 100 / 228, gap: spacing.xs },
 });
